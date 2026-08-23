@@ -1,0 +1,25 @@
+{
+  "name": "qa-ai-practical-assessment",
+  "version": "1.0.0",
+  "description": "Compact Playwright UI and API assessment for Practice Software Testing",
+  "private": true,
+  "scripts": {
+    "test": "playwright test -c PrismStructure/playwright.config.js",
+    "test:smoke": "playwright test -c PrismStructure/playwright.config.js --grep @Smoke",
+    "test:regression": "playwright test -c PrismStructure/playwright.config.js --grep @regression",
+    "test:ui": "playwright test -c PrismStructure/playwright.config.js --project=ui",
+    "test:api": "playwright test -c PrismStructure/playwright.config.js --project=api",
+    "report": "playwright show-report PrismStructure/reports/html"
+  },
+  "keywords": [
+    "qa",
+    "playwright",
+    "ui",
+    "api"
+  ],
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "1.62.1"
+  }
+}
