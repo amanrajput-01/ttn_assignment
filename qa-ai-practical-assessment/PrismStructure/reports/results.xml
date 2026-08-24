@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <!-- SAMPLE JUnit placeholder. Replace with real results.xml after running tests. -->
+  <testsuite name="sample" tests="0" failures="0" skipped="0"></testsuite>
+</testsuites>

@@ -6,10 +6,12 @@ test.describe('UI Product Search and Cart', ()=>{
     await page.goto(baseURL || 'https://practicesoftwaretesting.com');
     const product = new ProductPage(page);
     await product.addFirstProductToCart();
-    await page.goto(baseURL + '/cart');
+    await page.goto((baseURL || 'https://practicesoftwaretesting.com') + '/cart');
     // increase qty
     const qtyInput = page.locator('[data-test="cart-item"] input[type="number"]');
-    await qtyInput.fill('2');
-    await expect(page.locator('text=2 Items').first()).toBeVisible().catch(()=>{});
+    if (await qtyInput.count() === 0) test.skip(true, 'No cart quantity input found');
+    await qtyInput.first().fill('2');
+    // assert that cart shows quantity 2 within a reasonable timeout
+    await expect(page.locator('text=Quantity: 2, text=2 Items, [data-test="cart-qty"]')).toBeVisible({ timeout: 5000 });
   });
 });

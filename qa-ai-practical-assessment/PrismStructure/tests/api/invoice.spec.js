@@ -2,15 +2,13 @@ const { test, expect } = require('@playwright/test');
 
 test.describe('API Invoice generation', ()=>{
   test('API-004 Generate invoice (best-effort)', async ({ request, baseURL })=>{
-    // Best-effort example; adapt to real auth/cart flow when integrating
-    const products = await request.get(`${baseURL}/api/products`);
+    const products = await request.get(`${baseURL}/products`);
     const list = await products.json().catch(()=>[]);
-    const first = list && list[0];
+    const first = (Array.isArray(list) && list[0]) || list.data && list.data[0];
     test.skip(!first, 'No products to exercise invoice flow');
-    // Create cart
-    const createCart = await request.post(`${baseURL}/api/cart`, { data: { items: [{ product_id: first.id, quantity: 1 }] } });
+    const createCart = await request.post(`${baseURL}/cart`, { data: { items: [{ product_id: first.id || first._id, quantity: 1 }] } });
     const cartBody = await createCart.json().catch(()=>({}));
-    const cartId = cartBody.cart_id || cartBody.id;
+    const cartId = cartBody.cart_id || cartBody.id || cartBody.data?.cart_id;
     if (!cartId) test.skip(true, 'API did not return cart id');
 
     const invoicePayload = {
@@ -24,7 +22,13 @@ test.describe('API Invoice generation', ()=>{
       payment_details: {}
     };
 
-    const invoice = await request.post(`${baseURL}/api/invoice`, { data: invoicePayload });
+    const invoice = await request.post(`${baseURL}/invoice`, { data: invoicePayload });
     expect([200,201]).toContain(invoice.status());
+    const invoiceBody = await invoice.json().catch(()=>({}));
+    // Expect an invoice identifier
+    expect(invoiceBody.invoice_number || invoiceBody.invoiceId || invoiceBody.id).toBeTruthy();
+    // If invoice number exists validate a business-like pattern
+    const invNum = invoiceBody.invoice_number || invoiceBody.invoiceId || invoiceBody.id || '';
+    if (invNum) expect(String(invNum)).toMatch(/INV-?\d{2,}/);
   });
 });

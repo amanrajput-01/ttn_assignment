@@ -1,0 +1,11 @@
+{
+  "rules": [
+    {
+      "name": "qa-assessment-skeleton",
+      "description": "Cursor rules placeholder for QA assessment: enforce iterative prompting and evidence capture",
+      "inputs": ["project-info.md", "ai-prompts/*"],
+      "outputs": ["ai-prompts/*", "PrismStructure/reports/*"],
+      "on_complete": "log"
+    }
+  ]
+}
